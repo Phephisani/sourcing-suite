@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: scraper-server
+    runtime: node
+    plan: free
+    buildCommand: cd scraper-server && npm install
+    startCommand: cd scraper-server && node server.js
+    envVars:
+      - key: PUPPETEER_CACHE_DIR
+        value: /opt/render/project/src/scraper-server/.cache
+      - key: NODE_VERSION
+        value: 18
+
+  - type: static
+    name: market-dashboard
+    runtime: static
+    buildCommand: cd market-dashboard && npm install && npm run build
+    publishDir: market-dashboard/dist
+    envVars:
+      - key: VITE_API_URL
+        fromService:
+          type: web
+          name: scraper-server
+          property: url
